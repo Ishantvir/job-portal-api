@@ -48,6 +48,7 @@ INSTALLED_APPS = [
     'skills',
     'resumes',
     'applications',
+    'django_filters',
 ]
 
 MIDDLEWARE = [
@@ -64,6 +65,12 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
+
+    "DEFAULT_FILTER_BACKENDS" : [
+        "django_filters.rest_framework.DjangoFilterBackend",
+        "rest_framework.filters.SearchFilter",
+        "rest_framework.filters.OrderingFilter",
+    ]
 }
 
 AUTH_USER_MODEL = 'accounts.User'
@@ -102,7 +109,6 @@ DATABASES = {
         'PORT': '5432'
     }
 }
-
 
 # Password validation
 # https://docs.djangoproject.com/en/5.2/ref/settings/#auth-password-validators
