@@ -12,10 +12,15 @@ from .models import User, JobSeekerProfile, RecruiterProfile
 from .permissions import IsJobSeeker, IsRecruiter
 
 
-class RegisterView(generics.CreateAPIView):
-    queryset = User.objects.all()
-    serializer_class = userSerializer
+class RegisterView(APIView):
     permission_classes = [AllowAny]
+
+    def post(self, request):
+        serializer = userSerializer(data=request.data)
+        if serializer.is_valid():
+            user = serializer.save()
+            return Response({"id":user.id, "email":user.email, "role":user.role, "message":"User registered successfully.",},status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class LoginView(APIView):
     permission_classes = [AllowAny]
