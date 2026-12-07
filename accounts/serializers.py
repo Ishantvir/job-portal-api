@@ -4,6 +4,8 @@ from rest_framework import serializers
 from .models import User, JobSeekerProfile, RecruiterProfile
 from skills.models import Skill
 from skills.serializers import SkillSerializer
+from rest_framework_simplejwt.exceptions import TokenError
+from rest_framework_simplejwt.tokens import RefreshToken
 
 User = get_user_model()
 
@@ -15,12 +17,6 @@ class userSerializer(serializers.ModelSerializer):
         model = User
         fields = ['id','email', 'password', 'role']
         read_only_fields = ['id']
-        # extra_kwargs = {
-        #     'password': {
-        #         'write_only': True, 
-        #         'style': {'input_type': 'password'}
-        #     }
-        # }
     
     def validate_role(self, value):
         if value not in [User.Role.JOB_SEEKER, User.Role.RECRUITER]:
@@ -39,13 +35,22 @@ class userSerializer(serializers.ModelSerializer):
                 RecruiterProfile.objects.create(user=user)
             else:
                 raise serializers.ValidationError({"role":"Unsupported user role."})
-            
-        # password = validated_data.pop('password')
-        # user = User(**validated_data)
-        # user.set_password(password)
-        # user.save()
 
         return user
+
+class LogoutSerializer(serializers.Serializer):
+    refresh = serializers.CharField()
+
+    def validate(self,attrs):
+        self.token = attrs['refresh']
+        return attrs
+
+    def save(self, **kwargs):
+        try:
+            token = RefreshToken(self.token)
+            token.blacklist()
+        except TokenError:
+            raise serializers.ValidationError({"refresh" : "Token is invalid, expired, or already blacklisted."})
 
 class JobSeekerProfileSerializer(serializers.ModelSerializer):
     skills_details = SkillSerializer(source="skills", many=True, read_only=True)

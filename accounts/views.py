@@ -7,7 +7,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 
-from .serializers import userSerializer, JobSeekerProfileSerializer, RecruiterProfileSerializer
+from .serializers import (userSerializer, JobSeekerProfileSerializer, RecruiterProfileSerializer, LogoutSerializer)
 from .models import User, JobSeekerProfile, RecruiterProfile
 from .permissions import IsJobSeeker, IsRecruiter
 
@@ -66,6 +66,16 @@ class UserProfileView(APIView):
             },
             status=status.HTTP_200_OK
         )
+
+class LogoutView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self,request):
+        serializer = LogoutSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response({'message' : 'Successfully logged out.'}, status=status.HTTP_200_OK,)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class JobSeekerProfileView(APIView):
     permission_classes = [IsJobSeeker]
